@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-6">
+    <div class="card p-4 shadow">
+      <h4>Upload Student Excel</h4>
+      <form method="POST" action="/upload" enctype="multipart/form-data">
+        <input type="file" name="file" class="form-control mb-3" required>
+        <button class="btn btn-success">Upload</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-4 shadow">
+      <h4>Edit Seat Configuration</h4>
+      <form method="POST" action="/update_seats">
+        {% for branch, cats in seats.items() %}
+          <h5 class="mt-3">{{ branch }}</h5>
+          <div class="row">
+            {% for cat, val in cats.items() %}
+              <div class="col-6 mb-2">
+                <label class="form-label">{{ cat }}</label>
+                <input type="number" name="seats-{{ branch }}-{{ cat }}" 
+                       value="{{ val }}" class="form-control">
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary mt-3">Save Seats</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

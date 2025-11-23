@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+
+    {% if res.status == 'not_found' %}
+      <div class="alert alert-danger">Roll number not found.</div>
+
+    {% elif res.status == 'not_eligible_gender' %}
+      <div class="card p-4 shadow">
+        <h4>{{ res.name }} ({{ res.roll }})</h4>
+        <p>Branch: {{ res.branch }} | Category: {{ res.category }} | CPI: {{ res.cpi }}</p>
+        <div class="alert alert-warning">❌ Only <b>Male</b> students are eligible.</div>
+      </div>
+
+    {% elif res.status == 'no_seat_defined' %}
+      <div class="alert alert-info">
+        Seat limits not defined for Branch <strong>{{ res.branch }}</strong> 
+        and Category <strong>{{ res.category }}</strong>. Contact admin.
+      </div>
+
+    {% elif res.status == 'eligible' %}
+      <div class="card p-4 shadow">
+        <h3 class="text-success">🎉 Congratulations — You are Selected!</h3>
+        <p><strong>Name:</strong> {{ res.name }}</p>
+        <p><strong>Roll:</strong> {{ res.roll }}</p>
+        <p><strong>Branch:</strong> {{ res.branch }} | 
+           <strong>Category:</strong> {{ res.category }}</p>
+        <p><strong>CPI:</strong> {{ res.cpi }}</p>
+        <p><strong>Rank:</strong> {{ res.rank }} 
+           (Seats: {{ res.total_seats }})</p>
+
+        <a class="btn btn-primary" href="/certificate/{{ res.roll }}">
+          Download Certificate
+        </a>
+      </div>
+
+    {% elif res.status == 'waitlist' %}
+      <div class="card p-4 shadow">
+        <h3 class="text-danger">You are not selected right now.</h3>
+
+        <p><strong>Name:</strong> {{ res.name }} | 
+           <strong>Roll:</strong> {{ res.roll }}</p>
+        <p><strong>Branch:</strong> {{ res.branch }} |
+           <strong>Category:</strong> {{ res.category }}</p>
+        <p><strong>CPI:</strong> {{ res.cpi }}</p>
+
+        <p>Your Rank: <b>{{ res.rank }}</b></p>
+        <p>Seats Available: <b>{{ res.total_seats }}</b></p>
+
+        <div class="alert alert-info">
+          If <strong>{{ res.wait }}</strong> student{{ 's' if res.wait > 1 else '' }} withdraw,
+          you WILL get the Hostel.
+        </div>
+
+        <a class="btn btn-secondary" href="/">Back</a>
+      </div>
+
+    {% else %}
+      <div class="alert alert-warning">
+        Unexpected status: {{ res.status }}
+      </div>
+    {% endif %}
+
+    </div>
+  </div>
+{% endblock %}
