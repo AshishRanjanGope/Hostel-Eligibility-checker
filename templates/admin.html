@@ -21,8 +21,7 @@
             {% for cat, val in cats.items() %}
               <div class="col-6 mb-2">
                 <label class="form-label">{{ cat }}</label>
-                <input type="number" name="seats-{{ branch }}-{{ cat }}" 
-                       value="{{ val }}" class="form-control">
+                <input type="number" name="seats-{{ branch }}-{{ cat }}" value="{{ val }}" class="form-control">
               </div>
             {% endfor %}
           </div>
