@@ -1,34 +1,86 @@
-{% extends "layout.html" %}
-{% block content %}
-<div class="row">
+{% extends "layout.html" %} {% block content %} <div class="row">
   <div class="col-md-6">
     <div class="card p-4 shadow">
       <h4>Upload Student Excel</h4>
-      <form method="POST" action="/upload" enctype="multipart/form-data">
-        <input type="file" name="file" class="form-control mb-3" required>
-        <button class="btn btn-success">Upload</button>
-      </form>
+      <form method="POST" action="/upload" enctype="multipart/form-data"> <input type="file" name="file"
+          class="form-control mb-3" required> <button class="btn btn-success">Upload</button> </form>
     </div>
   </div>
-
   <div class="col-md-6">
     <div class="card p-4 shadow">
       <h4>Edit Seat Configuration</h4>
-      <form method="POST" action="/update_seats">
-        {% for branch, cats in seats.items() %}
-          <h5 class="mt-3">{{ branch }}</h5>
-          <div class="row">
-            {% for cat, val in cats.items() %}
-              <div class="col-6 mb-2">
-                <label class="form-label">{{ cat }}</label>
-                <input type="number" name="seats-{{ branch }}-{{ cat }}" value="{{ val }}" class="form-control">
-              </div>
-            {% endfor %}
-          </div>
-        {% endfor %}
-        <button class="btn btn-primary mt-3">Save Seats</button>
+      <form method="POST" action="/update_seats"> {% for branch, cats in seats.items() %} <h5 class="mt-3">{{ branch }}
+        </h5>
+        <div class="row"> {% for cat, val in cats.items() %} <div class="col-6 mb-2"> <label class="form-label">{{ cat
+              }}</label> <input type="number" name="seats-{{ branch }}-{{ cat }}" value="{{ val }}"
+              class="form-control"> </div> {% endfor %} </div> {% endfor %} <button class="btn btn-primary mt-3">Save
+          Seats</button>
       </form>
     </div>
   </div>
 </div>
+<h3>📊 Roll Number Analytics</h3>
+
+<canvas id="dailyChart" height="120"></canvas>
+
+<p>Today: <b id="today"></b></p>
+<p>This Week: <b id="week"></b></p>
+<p>This Month: <b id="month"></b></p>
+<p><b>Unique Students:</b> <span id="unique"></span></p>
+
+<hr>
+
+<h4>📈 Monthly Usage Trend</h4>
+<canvas id="monthlyChart" height="120"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+fetch("/admin/analytics", { credentials: "same-origin" })
+  .then(res => {
+    if (!res.ok) throw new Error("Analytics API error");
+    return res.json();
+  })
+  .then(data => {
+    document.getElementById("today").innerText = data.today;
+    document.getElementById("week").innerText = data.week;
+    document.getElementById("month").innerText = data.month;
+    document.getElementById("unique").innerText = data.unique;
+
+    // DAILY BAR CHART
+    const dLabels = data.daily.map(d => d.day);
+    const dCounts = data.daily.map(d => d.count);
+
+    new Chart(document.getElementById("dailyChart"), {
+      type: "bar",
+      data: {
+        labels: dLabels,
+        datasets: [{
+          label: "Daily Roll Entries",
+          data: dCounts
+        }]
+      }
+    });
+
+    // MONTHLY LINE CHART
+    if (data.monthly.length > 0) {
+      const mLabels = data.monthly.map(m => m.month);
+      const mCounts = data.monthly.map(m => m.count);
+
+      new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+          labels: mLabels,
+          datasets: [{
+            label: "Monthly Roll Entries",
+            data: mCounts,
+            tension: 0.3,
+            fill: false
+          }]
+        }
+      });
+    }
+  })
+  .catch(err => console.error("Analytics error:", err));
+</script>
 {% endblock %}

@@ -54,3 +54,6 @@ test_env.py
 check_supabase.py
 where_am_i.py
 trace_env.py
+
+
+app.zip
