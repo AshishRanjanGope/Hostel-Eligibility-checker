@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Search, CheckCircle } from "lucide-react";
+import { API_BASE_URL } from '../config';
 
 // Define the interface for props to accept the callback
 interface EligibilityCheckerProps {
@@ -17,7 +18,7 @@ export function EligibilityChecker({ onResultFound }: EligibilityCheckerProps) {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:5000/api/check_eligibility",
+        `${API_BASE_URL}/api/check_eligibility`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

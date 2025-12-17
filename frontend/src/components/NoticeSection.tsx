@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Bell, Calendar, TrendingUp } from 'lucide-react';
-
+import { API_BASE_URL } from '../config';
 // Data format from your Database/API
 interface ApiNotice {
   id: number;
@@ -25,7 +25,7 @@ export function NoticeSection() {
 
   useEffect(() => {
     // Direct connection to Python
-    fetch('http://127.0.0.1:5000/api/notices')
+    fetch(`${API_BASE_URL}/api/notices`)
       .then((res) => res.json())
       .then((data: ApiNotice[]) => {
         // Transform API data to match your UI exactly
