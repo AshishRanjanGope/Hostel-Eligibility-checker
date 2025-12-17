@@ -1,0 +1,59 @@
+# ----------------------
+# Python / Flask project
+# ----------------------
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Supabase security (never upload these keys)
+*.key
+*.secret
+
+# Local data files
+students.xlsx
+selected_students.xlsx
+seat_config.json   # only ignore if you regenerate in production
+*.csv
+*.db
+
+# Generated certificates
+*.pdf
+
+# IDE / Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploaded zips
+*.zip
+
+# Cache folders
+.cache/
+.pytest_cache/
+
+# Project-specific temp files
+test.py
+test_env.py
+check_supabase.py
+where_am_i.py
+trace_env.py
+
+
+app.zip

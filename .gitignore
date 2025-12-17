@@ -1,59 +1,57 @@
-# ----------------------
-# Python / Flask project
-# ----------------------
+# ---------------------------------
+# GENERAL / OS FILES
+# ---------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
 
-# Byte-compiled / optimized / DLL files
+# ---------------------------------
+# PYTHON (BACKEND)
+# ---------------------------------
+# Byte-compiled / Optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environment
+# Virtual Environments
 venv/
+env/
 .venv/
-
-# Environment variables
 .env
 
-# Supabase security (never upload these keys)
-*.key
-*.secret
+# Flask specific
+instance/
+.webassets-cache
 
-# Local data files
+# Data files (Optional: keep these local if they contain sensitive real data)
 students.xlsx
-selected_students.xlsx
-seat_config.json   # only ignore if you regenerate in production
-*.csv
-*.db
-
-# Generated certificates
 *.pdf
+*.zip
+# ---------------------------------
+# NODE.JS / REACT (FRONTEND)
+# ---------------------------------
+# Dependencies
+node_modules/
 
-# IDE / Editor settings
-.vscode/
-.idea/
-*.swp
-*.swo
+# Build outputs
+dist/
+build/
+
+# Local Environment Variables
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # Logs
-*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# OS files
-.DS_Store
-Thumbs.db
-
-# Uploaded zips
-*.zip
-
-# Cache folders
-.cache/
-.pytest_cache/
-
-# Project-specific temp files
-test.py
-test_env.py
-check_supabase.py
-where_am_i.py
-trace_env.py
-
-
-app.zip
+# ---------------------------------
+# SECURITY (CRITICAL)
+# ---------------------------------
+# Never upload your API Keys or Secrets to GitHub!
+.env

@@ -19,6 +19,67 @@
     </div>
   </div>
 </div>
+<div class="row">
+  <div class="col-md-12">
+    <div class="card p-4 shadow">
+      <h4>Manage Notice Board</h4>
+      <p class="text-muted small">Add updates for students to see on the home page.</p>
+
+      <form method="POST" action="/admin/add_notice" class="mb-4 p-3 bg-light rounded border">
+        <div class="row g-2">
+          
+          <div class="col-md-2">
+            <label class="form-label fw-bold">Tag</label>
+            <select name="category" class="form-select">
+              <option value="General">General</option>
+              <option value="Important">Important</option>
+              <option value="New">New</option>
+              <option value="Urgent">Urgent</option>
+              <option value="Results">Results</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. First Year Eligibility" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Content</label>
+            <div class="input-group">
+              <input type="text" name="content" class="form-control" placeholder="e.g. Students can now check their status..." required>
+              <button class="btn btn-warning">Post</button>
+            </div>
+          </div>
+
+        </div>
+      </form>
+
+      <div class="list-group">
+        {% for notice in notices %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge {% if notice.category in ['Important','Urgent'] %}bg-danger{% elif notice.category == 'New' %}bg-success{% else %}bg-secondary{% endif %} me-2">
+              {{ notice.category }}
+            </span>
+            
+            <strong>{{ notice.title }}</strong>
+            <span class="text-muted mx-2">-</span>
+            <span>{{ notice.content }}</span>
+
+            <small class="text-muted ms-2" style="font-size: 0.8em;">({{ notice.created_at[:10] }})</small>
+          </div>
+          
+          <a href="/admin/delete_notice/{{ notice.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this notice?')">Delete</a>
+        </div>
+        {% else %}
+          <div class="text-center text-muted py-4">No notices posted yet.</div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
 <h3>📊 Roll Number Analytics</h3>
 
 <canvas id="dailyChart" height="120"></canvas>
