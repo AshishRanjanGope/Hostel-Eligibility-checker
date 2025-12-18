@@ -115,7 +115,7 @@ def load_seat_config():
         return json.loads(response.decode())
     except:
         # Default fallback
-        return {"EE": {"Open": 6, "OBC-NCL": 4, "SC": 2, "ST": 5}}
+        return {"EE": {"Open": 6, "GEN-EWS": 1,"OBC-NCL": 4, "SC": 2, "ST": 5}}
 
 def save_seat_config(conf):
     """Upload JSON config to Supabase"""
