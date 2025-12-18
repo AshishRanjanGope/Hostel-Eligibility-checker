@@ -1,170 +1,172 @@
 import pandas as pd
 
-def check_eligibility(df, roll_no, seat_config=None):
+def check_eligibility(df, roll, seat_config=None):
     """
-    Two-Pass Allocation System:
-    Pass 1: "Open" seats are filled by the top CPI students regardless of category.
-    Pass 2: Remaining students fight for their specific Category seats.
+    Hybrid Logic:
+    1. Robustness: Works with 'RollNo' or 'Roll No'.
+    2. Logic: Open seats filled first, then Category seats.
     """
+    # ---------------- 1. SETUP & CLEANING ----------------
     if df.empty:
-        return {"status": "error", "message": "Database empty"}
-    
-    # ---------------- 1. STANDARDIZE DATA ----------------
-    # Clean column names
+        return {"status": "not_found"}
+
+    # Standardize Column Names (Handle "RollNo" vs "Roll No")
     df.columns = df.columns.str.strip()
     
-    # Ensure columns exist
-    req_cols = ["Roll No", "Name", "Gender", "Branch", "Category", "CPI"]
-    for col in req_cols:
-        if col not in df.columns:
-            return {"status": "error", "message": f"Missing column: {col}"}
+    # Map typical column names to a standard internal name
+    col_map = {
+        "roll": next((c for c in df.columns if c.lower() in ["rollno", "roll no", "roll_no", "roll"]), None),
+        "name": next((c for c in df.columns if "name" in c.lower()), "Name"),
+        "branch": next((c for c in df.columns if "branch" in c.lower()), "Branch"),
+        "category": next((c for c in df.columns if "cat" in c.lower()), "Category"),
+        "gender": next((c for c in df.columns if "gen" in c.lower() or "sex" in c.lower()), "Gender"),
+        "cpi": next((c for c in df.columns if "cpi" in c.lower() or "cgpa" in c.lower()), "CPI")
+    }
 
-    # Normalize inputs
-    roll_no = str(roll_no).strip()
-    df["Roll No"] = df["Roll No"].astype(str).str.strip()
-    df["Category"] = df["Category"].str.strip()  # Keep original case for display
-    df["Gender"] = df["Gender"].str.strip().str.lower()
-    
-    # Convert CPI to numeric (handle errors)
-    df["CPI_Num"] = pd.to_numeric(df["CPI"], errors='coerce').fillna(0.0)
+    # If essential columns missing, fallback to old behavior (return not found)
+    if not col_map["roll"] or not col_map["cpi"]:
+        return {"status": "error", "message": "Excel columns mismatch (Need RollNo, CPI)"}
+
+    # Clean Inputs
+    try:
+        # Convert search roll to string for comparison
+        search_roll = str(int(roll)).strip() 
+    except:
+        search_roll = str(roll).strip()
+
+    # Create Normalized Helper Columns
+    df["_roll"] = df[col_map["roll"]].astype(str).str.strip()
+    df["_cpi"] = pd.to_numeric(df[col_map["cpi"]], errors='coerce').fillna(0.0)
+    df["_gender"] = df[col_map["gender"]].astype(str).str.strip().str.lower()
+    df["_branch"] = df[col_map["branch"]].astype(str).str.strip()
+    df["_category"] = df[col_map["category"]].astype(str).str.strip()
 
     # ---------------- 2. FIND STUDENT ----------------
-    student = df[df["Roll No"] == roll_no]
+    student_row = df[df["_roll"] == search_roll]
     
-    if student.empty:
+    if student_row.empty:
         return {"status": "not_found"}
-    
-    student = student.iloc[0]
-    
-    # Extract Student Details
-    s_name = student["Name"]
-    s_gender = student["Gender"]
-    s_branch = student["Branch"]
-    s_category = student["Category"] # e.g., "GEN-EWS", "OBC-NCL"
-    s_cpi = student["CPI_Num"]
 
-    # --- Gender Check ---
+    student = student_row.iloc[0]
+    
+    # Extract details for the result card
+    s_name = student[col_map["name"]]
+    s_branch = student["_branch"]
+    s_category = student["_category"] # e.g. "GEN-EWS"
+    s_cpi = student["_cpi"]
+    s_gender = student["_gender"]
+
+    # Gender Check
     if s_gender != "male":
         return {
-            "status": "not_eligible_gender",
-            "name": s_name,
-            "roll": roll_no,
-            "branch": s_branch,
-            "category": s_category,
+            "status": "not_eligible_gender", 
+            "name": s_name, 
+            "roll": search_roll, 
+            "branch": s_branch, 
+            "category": s_category, 
             "cpi": s_cpi
         }
 
-    # --- Config Check ---
+    # Seat Config Check
     if not seat_config or s_branch not in seat_config:
-        return {"status": "no_seat_defined", "branch": s_branch, "category": s_category}
+        return {
+            "status": "no_seat_defined", 
+            "name": s_name, 
+            "roll": search_roll, 
+            "branch": s_branch, 
+            "category": s_category, 
+            "cpi": s_cpi
+        }
 
     branch_seats = seat_config[s_branch]
-    
     # Handle "General" vs "Open" naming mismatch
-    # If student is "General", they fight for "Open" seats.
-    # If seat_config uses "Open", we map "General" to it conceptually, 
-    # but strictly speaking, "General" isn't a reserved category.
-    
-    # Get Seat Counts
-    total_open_seats = int(branch_seats.get("Open", 0))
-    total_category_seats = int(branch_seats.get(s_category, 0))
+    total_open_seats = int(branch_seats.get("Open", branch_seats.get("General", 0)))
+    total_cat_seats = int(branch_seats.get(s_category, 0))
 
-    # ---------------- 3. ALLOCATION LOGIC ----------------
+    # ---------------- 3. TWO-PASS ALLOCATION LOGIC ----------------
     
-    # Get ALL Male students in this branch
-    all_students = df[
-        (df["Branch"] == s_branch) & 
-        (df["Gender"] == "male")
-    ].copy()
+    # Get all male students in this branch sorted by CPI (Merit List)
+    merit_list = df[
+        (df["_branch"] == s_branch) & 
+        (df["_gender"] == "male")
+    ].sort_values(by="_cpi", ascending=False).reset_index(drop=True)
+
+    # --- PASS 1: OPEN SEATS ---
+    # Top N students get Open seats regardless of category
+    open_winners = merit_list.head(total_open_seats)
     
-    # SORT BY MERIT (CPI Descending)
-    all_students = all_students.sort_values(by="CPI_Num", ascending=False).reset_index(drop=True)
-    
-    # --- PASS 1: OPEN SEAT ALLOCATION ---
-    # The top N students get Open seats, regardless of category
-    open_winners = all_students.head(total_open_seats)
-    
-    # Check if our student is in the Open Winner list
-    is_in_open = roll_no in open_winners["Roll No"].values
-    
-    if is_in_open:
-        # Calculate Rank (1-based index in the master list)
-        my_rank = open_winners[open_winners["Roll No"] == roll_no].index[0] + 1
+    if search_roll in open_winners["_roll"].values:
+        # User got an Open Seat
+        rank = open_winners[open_winners["_roll"] == search_roll].index[0] + 1
         return {
             "status": "eligible",
             "name": s_name,
-            "roll": roll_no,
+            "roll": search_roll,
             "branch": s_branch,
             "category": "Open", # Allocated as Open
             "cpi": s_cpi,
-            "rank": int(my_rank),
+            "rank": int(rank),
             "total_seats": total_open_seats
         }
 
-    # --- PASS 2: RESERVED CATEGORY ALLOCATION ---
-    # If student didn't get Open, and is "General/Open", they are out (Waitlisted for Open)
-    if s_category in ["General", "Open"]:
-        # Waitlist for Open Seat
-        # Find position in the entire list
-        my_overall_index = all_students[all_students["Roll No"] == roll_no].index[0]
-        my_rank = my_overall_index + 1
-        wait = my_rank - total_open_seats
-        
+    # --- PASS 2: CATEGORY SEATS ---
+    # If student is General/Open, they have no other pool to check -> Waitlisted
+    if s_category.lower() in ["general", "open"]:
+        my_overall_rank = merit_list[merit_list["_roll"] == search_roll].index[0] + 1
+        wait = my_overall_rank - total_open_seats
         return {
             "status": "waitlist",
             "name": s_name,
-            "roll": roll_no,
+            "roll": search_roll,
             "branch": s_branch,
             "category": "Open",
             "cpi": s_cpi,
-            "rank": int(my_rank),
+            "rank": int(my_overall_rank),
             "total_seats": total_open_seats,
             "wait": int(wait)
         }
 
-    # If student is Reserved (GEN-EWS, OBC, SC, ST), they check Category List
+    # If Reserved Category (EWS, OBC, SC, ST)
     else:
-        # 1. Remove students who already got Open seats
-        open_winner_ids = open_winners["Roll No"].tolist()
-        remaining_students = all_students[~all_students["Roll No"].isin(open_winner_ids)]
+        # Remove students who already won Open seats
+        remaining_students = merit_list[~merit_list["_roll"].isin(open_winners["_roll"])]
         
-        # 2. Filter for THIS specific category only
-        category_pool = remaining_students[remaining_students["Category"] == s_category].copy()
+        # Filter for ONLY this category
+        category_pool = remaining_students[remaining_students["_category"] == s_category].copy()
         
-        # 3. Sort again (Just to be safe, though already sorted)
-        category_pool = category_pool.sort_values(by="CPI_Num", ascending=False).reset_index(drop=True)
-        
-        # 4. Check if student is in this pool
-        if roll_no in category_pool["Roll No"].values:
-            # Get Rank within Category (1-based)
-            my_cat_rank = category_pool[category_pool["Roll No"] == roll_no].index[0] + 1
+        # Sort again by CPI (just to be safe)
+        category_pool = category_pool.sort_values(by="_cpi", ascending=False).reset_index(drop=True)
+
+        if search_roll in category_pool["_roll"].values:
+            # Rank within the Category Pool
+            cat_rank = category_pool[category_pool["_roll"] == search_roll].index[0] + 1
             
-            if my_cat_rank <= total_category_seats:
-                # ELIGIBLE via Category
+            if cat_rank <= total_cat_seats:
+                # Won Category Seat
                 return {
                     "status": "eligible",
                     "name": s_name,
-                    "roll": roll_no,
-                    "branch": s_branch,
-                    "category": s_category, # Allocated as Category
-                    "cpi": s_cpi,
-                    "rank": int(my_cat_rank),
-                    "total_seats": total_category_seats
-                }
-            else:
-                # WAITLISTED for Category
-                wait = my_cat_rank - total_category_seats
-                return {
-                    "status": "waitlist",
-                    "name": s_name,
-                    "roll": roll_no,
+                    "roll": search_roll,
                     "branch": s_branch,
                     "category": s_category,
                     "cpi": s_cpi,
-                    "rank": int(my_cat_rank),
-                    "total_seats": total_category_seats,
+                    "rank": int(cat_rank),
+                    "total_seats": total_cat_seats
+                }
+            else:
+                # Waitlisted for Category Seat
+                wait = cat_rank - total_cat_seats
+                return {
+                    "status": "waitlist",
+                    "name": s_name,
+                    "roll": search_roll,
+                    "branch": s_branch,
+                    "category": s_category,
+                    "cpi": s_cpi,
+                    "rank": int(cat_rank),
+                    "total_seats": total_cat_seats,
                     "wait": int(wait)
                 }
         else:
-            # Fallback (Should not happen unless data issue)
+            # This happens if data is inconsistent
             return {"status": "not_found"}
