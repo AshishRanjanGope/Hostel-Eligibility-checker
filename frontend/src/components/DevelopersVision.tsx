@@ -19,7 +19,7 @@ export function DevelopersVision() {
             "As a developer and student myself, I understand the challenges and anxieties that come with hostel allocation. 
             The CheckMyStay Portal was born from a simple idea: <span className="text-purple-600">to remove the dilemma of getting a hostel seat,next year</span>."
           </p>
-          <p className="text-gray-600 mt-3 italic">- Ashish⚡, Creator of CheckMyStay Portal</p>
+          <p className="text-gray-600 mt-3 italic">- Ashish '28⚡, Creator of CheckMyStay Portal</p>
         </div>
 
         {/* Key motivations */}

@@ -350,39 +350,100 @@ def delete_notice(id):
 @app.route("/download_selected")
 @login_required
 def download_selected():
-    """Generates Excel of only Eligible Students"""
+    """Generates Excel of only Eligible Students (Two-Pass Logic + Smart Columns)"""
     df = load_data()
     seats = load_seat_config()
     
-    # Logic to filter selected students
-    rows = []
-    for branch, cat_map in seats.items():
-        for category, n in cat_map.items():
-            # Filter matching logic
-            group = df[
-                (df["Branch"] == branch) &
-                (df["Category"].str.lower() == str(category).lower()) &
-                (df["Gender"].str.lower() == "male")
-            ].copy()
-            
-            # Numeric Sort
-            group["CPI_sort"] = pd.to_numeric(group["CPI"], errors="coerce").fillna(0.0)
-            group = group.sort_values(by="CPI_sort", ascending=False)
-            
-            selected = group.head(int(n))
-            if not selected.empty:
-                rows.append(selected.drop(columns=["CPI_sort"], errors="ignore"))
-
-    if not rows:
-        flash("No students eligible.", "warning")
+    if df.empty:
+        flash("Student database is empty.", "warning")
         return redirect(url_for("admin_page"))
 
-    out = pd.concat(rows, ignore_index=True)
+    # --- 1. SMART COLUMN DETECTION (Same as eligibility_logic.py) ---
+    df.columns = df.columns.str.strip()
     
-    # Save to memory buffer instead of disk to avoid permission issues on Render
+    def get_col_fuzzy(keyword, exclude=[]):
+        for c in df.columns:
+            cl = c.lower()
+            if keyword in cl and not any(bad in cl for bad in exclude):
+                return c
+        return None
+
+    # Detect Columns
+    col_map = {
+        "roll": get_col_fuzzy("roll") or "Roll No",
+        "name": get_col_fuzzy("name", exclude=["file", "doc"]) or "Name",
+        "cpi": get_col_fuzzy("cpi") or get_col_fuzzy("cgpa") or "CPI",
+        "branch": get_col_fuzzy("branch") or get_col_fuzzy("dept") or "Branch",
+        "category": get_col_fuzzy("cat") or "Category",
+        "gender": get_col_fuzzy("gen") or get_col_fuzzy("sex") or "Gender"
+    }
+
+    # Normalize Data for Processing
+    df["_cpi"] = pd.to_numeric(df[col_map["cpi"]], errors='coerce').fillna(0.0)
+    df["_branch"] = df[col_map["branch"]].astype(str).str.strip()
+    df["_category"] = df[col_map["category"]].astype(str).str.strip()
+    df["_gender"] = df[col_map["gender"]].astype(str).str.strip().str.lower()
+
+    # --- 2. BATCH ALLOCATION LOGIC ---
+    final_rows = []
+    
+    # Process each branch independently
+    unique_branches = df["_branch"].unique()
+    
+    for branch in unique_branches:
+        if branch not in seats: continue # Skip branches with no config
+        
+        # Get seats for this branch
+        branch_seats = seats[branch]
+        total_open = int(branch_seats.get("Open", branch_seats.get("General", 0)))
+        
+        # Get Merit List for Branch (Male Only)
+        branch_df = df[
+            (df["_branch"] == branch) & 
+            (df["_gender"] == "male")
+        ].sort_values(by="_cpi", ascending=False).copy()
+        
+        if branch_df.empty: continue
+
+        # PASS 1: OPEN SEAT WINNERS
+        # The top N students get Open seats regardless of category
+        open_winners = branch_df.head(total_open).copy()
+        open_winners["Allocated_Category"] = "Open"
+        final_rows.append(open_winners)
+        
+        # PASS 2: CATEGORY SEAT WINNERS
+        # Remove open winners from the pool
+        remaining_students = branch_df.iloc[total_open:].copy()
+        
+        # Check specific categories defined in config
+        for cat_name, seat_count in branch_seats.items():
+            if cat_name in ["Open", "General"]: continue # Skip Open (already done)
+            
+            # Filter remaining students for THIS category
+            cat_pool = remaining_students[remaining_students["_category"] == cat_name].sort_values(by="_cpi", ascending=False)
+            
+            # Take Top N
+            cat_winners = cat_pool.head(int(seat_count)).copy()
+            if not cat_winners.empty:
+                cat_winners["Allocated_Category"] = cat_name
+                final_rows.append(cat_winners)
+
+    if not final_rows:
+        flash("No students eligible based on current criteria.", "warning")
+        return redirect(url_for("admin_page"))
+
+    # --- 3. EXPORT TO EXCEL ---
+    out = pd.concat(final_rows, ignore_index=True)
+    
+    # Clean up temporary columns before exporting
+    export_cols = [col_map["roll"], col_map["name"], col_map["branch"], col_map["category"], col_map["cpi"], "Allocated_Category"]
+    out = out[export_cols] # Keep only relevant columns
+
+    # Save to memory buffer
     output = io.BytesIO()
+    # Using 'xlsxwriter' engine (Make sure to install XlsxWriter via pip)
     with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-        out.to_excel(writer, index=False, sheet_name='Selected')
+        out.to_excel(writer, index=False, sheet_name='Selected_Students')
     output.seek(0)
     
     return send_file(output, download_name="selected_students.xlsx", as_attachment=True)
