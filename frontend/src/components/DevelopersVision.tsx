@@ -50,7 +50,7 @@ export function DevelopersVision() {
               <h3 className="text-gray-800">Early Preparation for your next step</h3>
             </div>
             <p className="text-gray-600 text-sm">
-              If you are not eligible, you have ample time to plan alternatives. You can your hostel outside the campus as per your convenience before the allocation list comes out.
+              If you are not eligible, you have ample time to plan alternatives. You can find your hostel outside the campus as per your convenience before the allocation list comes out.
             </p>
           </div>
         </div>
