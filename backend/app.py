@@ -460,6 +460,8 @@ def admin_analytics():
         week_raw = supabase.rpc("count_week").execute().data
         month_raw = supabase.rpc("count_month").execute().data
         daily = supabase.rpc("daily_counts").execute().data
+        # --- NEW: Weekly Trend Data ---
+        weekly = supabase.rpc("weekly_counts").execute().data
 
         unique_raw = supabase.rpc("unique_roll_count").execute().data
         monthly = supabase.rpc("monthly_counts").execute().data
@@ -471,6 +473,7 @@ def admin_analytics():
             "month": normalize_rpc(month_raw, "count_month"),
             "unique": normalize_rpc(unique_raw),
             "daily": daily or [],
+            "weekly": weekly or [], # Added weekly here
             "monthly": monthly or []
         })
     except Exception as e:
