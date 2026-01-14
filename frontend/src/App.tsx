@@ -5,6 +5,7 @@ import { NoticeSection } from './components/NoticeSection';
 import { DevelopersVision } from './components/DevelopersVision';
 import { Footer } from './components/Footer';
 import { ResultView } from './components/ResultView'; // Import new component
+import { LinkedInPost } from './components/LinkedInPost';
 
 export default function App() {
   // State to hold the result data
@@ -49,8 +50,14 @@ export default function App() {
             <EligibilityChecker onResultFound={(data) => setResultData(data)} />
             <NoticeSection />
             <DevelopersVision />
+            <LinkedInPost />
           </div>
         )}
+      
+        {/* LinkedIn Post Section */}
+        {/* Add this spacer div. Adjust h-48 if you need more space */}
+
+
 
       </main>
 
