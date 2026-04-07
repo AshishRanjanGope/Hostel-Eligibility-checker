@@ -24,6 +24,7 @@ selected_students.xlsx
 seat_config.json   # only ignore if you regenerate in production
 *.csv
 *.db
+girls_seat_config.json
 
 # Generated certificates
 *.pdf

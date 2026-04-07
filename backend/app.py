@@ -117,6 +117,18 @@ def load_seat_config():
         # Default fallback
         return {"EE": {"Open": 6, "GEN-EWS": 1,"OBC-NCL": 4, "SC": 2, "ST": 5}}
 
+def load_girls_seat_config():
+    """Load Girls JSON config from Supabase or Local fallback"""
+    try:
+        response = supabase.storage.from_(SEAT_BUCKET).download("girls_seat_config.json")
+        return json.loads(response.decode())
+    except:
+        girls_config_path = os.path.join(BASE_DIR, "girls_seat_config.json")
+        if os.path.exists(girls_config_path):
+            with open(girls_config_path, "r") as f:
+                return json.load(f)
+        return {"EE": {"Open": 10}, "CS": {"Open": 15}, "ME": {"Open": 5}, "CE": {"Open": 8}}
+
 def save_seat_config(conf):
     """Upload JSON config to Supabase"""
     try:
@@ -172,9 +184,11 @@ def check_eligibility_api():
     roll = str(data.get("roll", "")).strip()
     if not roll: return jsonify({"status": "error", "message": "Roll required"}), 400
 
+    hostel_type = data.get("hostel_type", "boys")
+
     df = load_data()
-    seats = load_seat_config()
-    res = check_eligibility(df, roll, seat_config=seats)
+    seats = load_seat_config() if hostel_type == "boys" else load_girls_seat_config()
+    res = check_eligibility(df, roll, seat_config=seats, hostel_type=hostel_type)
 
     if res:
         log_roll_entry(roll) # Analytics
@@ -191,7 +205,7 @@ def result():
 
     df = load_data()
     seats = load_seat_config()
-    res = check_eligibility(df, roll, seat_config=seats)
+    res = check_eligibility(df, roll, seat_config=seats, hostel_type="boys")
 
     if not res:
         flash("Student not found.", "danger")
@@ -205,7 +219,7 @@ def result():
 def certificate(roll):
     df = load_data()
     seats = load_seat_config()
-    res = check_eligibility(df, roll, seat_config=seats)
+    res = check_eligibility(df, roll, seat_config=seats, hostel_type="boys")
 
     if not res or res.get("status") != "eligible":
         return "<h3>Certificate denied. Student not eligible.</h3>", 403
@@ -456,15 +470,15 @@ def admin_analytics():
         return jsonify({"error": "unauthorized"}), 401
 
     try:
-        today_raw = supabase.rpc("count_today").execute().data
-        week_raw = supabase.rpc("count_week").execute().data
-        month_raw = supabase.rpc("count_month").execute().data
-        daily = supabase.rpc("daily_counts").execute().data
+        today_raw = supabase.rpc("count_today", {}).execute().data
+        week_raw = supabase.rpc("count_week", {}).execute().data
+        month_raw = supabase.rpc("count_month", {}).execute().data
+        daily = supabase.rpc("daily_counts", {}).execute().data
         # --- NEW: Weekly Trend Data ---
-        weekly = supabase.rpc("weekly_counts").execute().data
+        weekly = supabase.rpc("weekly_counts", {}).execute().data
 
-        unique_raw = supabase.rpc("unique_roll_count").execute().data
-        monthly = supabase.rpc("monthly_counts").execute().data
+        unique_raw = supabase.rpc("unique_roll_count", {}).execute().data
+        monthly = supabase.rpc("monthly_counts", {}).execute().data
 
         return jsonify({
             # FIXED: Was normalize(), changed to normalize_rpc()

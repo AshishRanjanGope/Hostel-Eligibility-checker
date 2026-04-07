@@ -1,6 +1,6 @@
 import pandas as pd
 
-def check_eligibility(df, roll, seat_config=None):
+def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
     """
     Hybrid Logic:
     1. Robustness: Works with 'RollNo' or 'Roll No'.
@@ -92,11 +92,13 @@ def check_eligibility(df, roll, seat_config=None):
     s_gender = student["_gender"]
 
     # Gender Check
-    if s_gender != "male":
+    target_gender = "female" if hostel_type == "girls" else "male"
+    if s_gender != target_gender:
         return {
             "status": "not_eligible_gender", 
             "name": s_name, "roll": search_roll, 
-            "branch": s_branch, "category": s_category, "cpi": s_cpi
+            "branch": s_branch, "category": s_category, "cpi": s_cpi,
+            "required_gender": target_gender
         }
 
     # Seat Config Check
@@ -113,13 +115,44 @@ def check_eligibility(df, roll, seat_config=None):
 
     # ---------------- 4. ALLOCATION LOGIC (Two-Pass) ----------------
     
-    # Merit List (Male only, Sorted by CPI)
+    # Merit List (Filtered by gender, Sorted by CPI)
     merit_list = df[
         (df["_branch"] == s_branch) & 
-        (df["_gender"] == "male")
+        (df["_gender"] == target_gender)
     ].sort_values(by="_cpi", ascending=False).reset_index(drop=True)
 
-    # PASS 1: OPEN SEATS
+    if hostel_type == "girls":
+        open_winners = merit_list.head(total_open_seats)
+        if search_roll in open_winners["_roll"].values:
+            rank = open_winners[open_winners["_roll"] == search_roll].index[0] + 1
+            return {
+                "status": "eligible",
+                "name": s_name,
+                "roll": search_roll,
+                "branch": s_branch,
+                "category": "Open",
+                "cpi": s_cpi,
+                "rank": int(rank),
+                "total_seats": total_open_seats,
+                "hostel_type": hostel_type
+            }
+        else:
+            my_overall_rank = merit_list[merit_list["_roll"] == search_roll].index[0] + 1
+            wait = my_overall_rank - total_open_seats
+            return {
+                "status": "waitlist",
+                "name": s_name,
+                "roll": search_roll,
+                "branch": s_branch,
+                "category": "Open",
+                "cpi": s_cpi,
+                "rank": int(my_overall_rank),
+                "total_seats": total_open_seats,
+                "wait": int(wait),
+                "hostel_type": hostel_type
+            }
+
+    # PASS 1: OPEN SEATS (Boys)
     open_winners = merit_list.head(total_open_seats)
     
     if search_roll in open_winners["_roll"].values:
@@ -132,7 +165,8 @@ def check_eligibility(df, roll, seat_config=None):
             "category": "Open",
             "cpi": s_cpi,
             "rank": int(rank),
-            "total_seats": total_open_seats
+            "total_seats": total_open_seats,
+            "hostel_type": hostel_type
         }
 
     # PASS 2: CATEGORY SEATS
@@ -149,7 +183,8 @@ def check_eligibility(df, roll, seat_config=None):
             "cpi": s_cpi,
             "rank": int(my_overall_rank),
             "total_seats": total_open_seats,
-            "wait": int(wait)
+            "wait": int(wait),
+            "hostel_type": hostel_type
         }
     else:
         # Reserved Category Logic
@@ -169,7 +204,8 @@ def check_eligibility(df, roll, seat_config=None):
                     "category": s_category,
                     "cpi": s_cpi,
                     "rank": int(cat_rank),
-                    "total_seats": total_cat_seats
+                    "total_seats": total_cat_seats,
+                    "hostel_type": hostel_type
                 }
             else:
                 wait = cat_rank - total_cat_seats
@@ -182,7 +218,8 @@ def check_eligibility(df, roll, seat_config=None):
                     "cpi": s_cpi,
                     "rank": int(cat_rank),
                     "total_seats": total_cat_seats,
-                    "wait": int(wait)
+                    "wait": int(wait),
+                    "hostel_type": hostel_type
                 }
         else:
             return {"status": "not_found"}

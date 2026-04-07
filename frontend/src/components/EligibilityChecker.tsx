@@ -22,7 +22,7 @@ export function EligibilityChecker({ onResultFound }: EligibilityCheckerProps) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ roll: rollNumber }),
+          body: JSON.stringify({ roll: rollNumber, hostel_type: "boys" })
         }
       );
       const data = await response.json();

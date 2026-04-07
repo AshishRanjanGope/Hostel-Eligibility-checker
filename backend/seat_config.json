@@ -1,8 +1,163 @@
 {
-  "EE": {
-    "Open": 10,
-    "OBC-NCL": 10,
-    "SC": 2,
-    "ST": 5
-  }
+    "ELECTRICAL ENGINEERING": {
+        "Open": 11,
+        "GEN-EWS": 3,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "COMPUTER SCIENCE & ENGINEERING": {
+        "Open": 12,
+        "GEN-EWS": 3,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "INFORMATION TECHNOLOGY": {
+        "Open": 11,
+        "GEN-EWS": 3,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "ELECTRONICS & COMMUNICATION ENGINEERING": {
+        "Open": 11,
+        "GEN-EWS": 2,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "MECHANICAL ENGINEERING": {
+        "Open": 11,
+        "GEN-EWS": 3,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 1
+    },
+    "CIVIL ENGINEERING": {
+        "Open": 10,
+        "GEN-EWS": 2,
+        "OBC-NCL": 6,
+        "SC": 4,
+        "ST": 2
+    },
+    "CHEMICAL ENGINEERING": {
+        "Open": 9,
+        "GEN-EWS": 3,
+        "OBC-NCL": 4,
+        "SC": 2,
+        "ST": 1
+    },
+    "MINING ENGINEERING": {
+        "Open": 9,
+        "GEN-EWS": 2,
+        "OBC-NCL": 5,
+        "SC": 3,
+        "ST": 1
+    },
+    "METALLURGICAL AND MATERIALS ENGINEERING": {
+        "Open": 11,
+        "GEN-EWS": 3,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "BIO MEDICAL ENGINEERING": {
+        "Open": 4,
+        "GEN-EWS": 1,
+        "OBC-NCL": 3,
+        "SC": 2,
+        "ST": 1
+    },
+    "BIO TECHNOLOGY": {
+        "Open": 6,
+        "GEN-EWS": 1,
+        "OBC-NCL": 4,
+        "SC": 2,
+        "ST": 0
+    },
+    "Arch": {
+        "Open": 2,
+        "GEN-EWS": 0,
+        "OBC-NCL": 1,
+        "SC": 1,
+        "ST": 0
+    },
+    "Bio Medical Engineering-2028'": {
+        "Open": 4,
+        "GEN-EWS": 0,
+        "OBC-NCL": 4,
+        "SC": 0,
+        "ST": 1
+    },
+    "Bio Technology -2028'": {
+        "Open": 6,
+        "GEN-EWS": 1,
+        "OBC-NCL": 3,
+        "SC": 2,
+        "ST": 0
+    },
+    "Computer Science and Engineering -2028'": {
+        "Open": 11,
+        "GEN-EWS": 3,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "Chemical Engineering -2028'": {
+        "Open": 9,
+        "GEN-EWS": 4,
+        "OBC-NCL": 5,
+        "SC": 1,
+        "ST": 0
+    },
+    "Civil Engineering -2028'": {
+        "Open": 10,
+        "GEN-EWS": 3,
+        "OBC-NCL": 6,
+        "SC": 4,
+        "ST": 0
+    },
+    "Electrical Engineering -2028'": {
+        "Open": 12,
+        "GEN-EWS": 2,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "Electronics and Communication Engineering -2028'": {
+        "Open": 12,
+        "GEN-EWS": 2,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "Mechanical Engineering -2028'": {
+        "Open": 13,
+        "GEN-EWS": 1,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "Metallurgical and Materials Engineering -2028'": {
+        "Open": 13,
+        "GEN-EWS": 3,
+        "OBC-NCL": 7,
+        "SC": 4,
+        "ST": 0
+    },
+    "Information Technology -2028'": {
+        "Open": 13,
+        "GEN-EWS": 1,
+        "OBC-NCL": 8,
+        "SC": 4,
+        "ST": 2
+    },
+    "Mining Engineering -2028'": {
+        "Open": 11,
+        "GEN-EWS": 2,
+        "OBC-NCL": 7,
+        "SC": 3,
+        "ST": 1
+    }
 }

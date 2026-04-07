@@ -12,6 +12,8 @@ interface ResultData {
   total_seats?: number;
   wait?: number;
   gender?: string;
+  hostel_type?: string;
+  required_gender?: string;
 }
 
 interface ResultViewProps {
@@ -71,6 +73,15 @@ export function ResultView({ data, onBack }: ResultViewProps) {
                  Rank: #{data.rank} <span className="text-xs font-normal text-green-700 opacity-75">/ {data.total_seats} seats</span>
                </p>
              </div>
+
+             {data.hostel_type === 'girls' && (
+               <div className="bg-pink-50 border border-pink-100 rounded-lg p-3 flex items-start gap-2 mt-2">
+                  <AlertCircle className="w-4 h-4 text-pink-600 mt-0.5 flex-shrink-0" />
+                  <p className="text-pink-800 text-xs leading-relaxed font-semibold">
+                    Seat are allotted regardless of category
+                  </p>
+               </div>
+             )}
 
              {/* Action Button */}
              <a 
@@ -132,6 +143,15 @@ export function ResultView({ data, onBack }: ResultViewProps) {
                   You need <strong>{data.wait}</strong> student{data.wait && data.wait > 1 ? 's' : ''} to withdraw to get a seat.
                 </p>
              </div>
+
+             {data.hostel_type === 'girls' && (
+               <div className="bg-pink-50 border border-pink-100 rounded-lg p-3 flex items-start gap-2 mt-2">
+                  <AlertCircle className="w-4 h-4 text-pink-600 mt-0.5 flex-shrink-0" />
+                  <p className="text-pink-800 text-xs leading-relaxed font-semibold">
+                    Seat are allotted regardless of category
+                  </p>
+               </div>
+             )}
           </div>
         </div>
       )}
@@ -146,7 +166,7 @@ export function ResultView({ data, onBack }: ResultViewProps) {
            <p className="text-sm text-gray-500 mb-4">{data.roll}</p>
            
            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 text-orange-800 text-sm font-medium">
-             ❌ Only <b>Male</b> students are eligible.
+             ❌ Only <b>{data.required_gender === 'female' ? 'Female' : 'Male'}</b> students are eligible.
            </div>
         </div>
       )}
@@ -173,7 +193,7 @@ export function ResultView({ data, onBack }: ResultViewProps) {
       {/* ----------------- UPDATED BUTTON ----------------- */}
       <button 
         onClick={onBack}
-        className="mt-12 px-6 py-2.5 rounded-lg border border-white/30 bg-white/5 text-white font-medium hover:bg-white/10 hover:border-white transition-all duration-300 backdrop-blur-sm flex items-center gap-2"
+        className="mt-12 px-6 py-2.5 rounded-lg bg-[#2c3e50] text-white font-semibold hover:bg-[#1e2b3c] border border-transparent hover:border-white/20 transition-all duration-300 shadow-xl flex items-center gap-2"
       >
         <ArrowLeft size={18} /> Check Another Roll Number
       </button>

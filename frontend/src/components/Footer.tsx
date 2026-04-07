@@ -2,7 +2,7 @@ import { Heart } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="bg-gradient-to-r from-[#1e3c72] via-[#2c3e50] to-[#1e3c72] text-white py-6 mt-12">
+    <footer className="text-white py-6 mt-12 w-full z-10" style={{ background: 'linear-gradient(to right, #1e3c72, #2c3e50, #1e3c72)' }}>
       <div className="container mx-auto px-4 text-center">
         <div className="flex items-center justify-center gap-2">
           <span>Made with</span>
