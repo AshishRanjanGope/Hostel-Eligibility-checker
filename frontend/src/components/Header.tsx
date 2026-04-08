@@ -11,42 +11,33 @@ export function Header({ mode, toggleMode }: HeaderProps) {
 
   return (
     <header className="bg-gradient-to-r from-[#1e3c72] via-[#2c3e50] to-[#1e3c72] text-white px-6 py-4 shadow-lg relative z-50">
-      <div className="flex justify-between items-center max-w-7xl mx-auto">
+      <div className="flex flex-wrap justify-between items-center max-w-7xl mx-auto gap-y-4">
         <h1 className="text-white flex items-center gap-2">
           <span className="text-2xl">🏠</span>
           CheckMyStay Portal
         </h1>
         <div className="flex items-center gap-3">
           {toggleMode && mode && (
-            <div className="flex items-center bg-white/20 p-1 rounded-full shadow-inner relative overflow-hidden hidden sm:flex">
+            <div className="flex items-center bg-white/20 p-1 rounded-full shadow-inner relative overflow-hidden">
                 <button
                   onClick={() => mode !== 'boys' && toggleMode()}
-                  className={`relative z-10 px-4 py-1.5 rounded-full text-sm font-bold transition-all duration-300 ${mode === 'boys' ? 'text-blue-900 bg-white shadow-md' : 'text-white hover:text-white/80'}`}
+                  className={`relative z-10 px-3 py-1.5 text-xs sm:px-4 sm:text-sm font-bold transition-all duration-300 rounded-full ${mode === 'boys' ? 'text-blue-900 bg-white shadow-md' : 'text-white hover:text-white/80'}`}
                 >
                   Boys Hostel
                 </button>
                 <button
                   onClick={() => mode !== 'girls' && toggleMode()}
-                  className={`relative z-10 px-4 py-1.5 rounded-full text-sm font-bold transition-all duration-300 ${mode === 'girls' ? 'text-pink-600 bg-white shadow-md' : 'text-white hover:text-white/80'}`}
+                  className={`relative z-10 px-3 py-1.5 text-xs sm:px-4 sm:text-sm font-bold transition-all duration-300 rounded-full ${mode === 'girls' ? 'text-pink-600 bg-white shadow-md' : 'text-white hover:text-white/80'}`}
                 >
                   Girls Hostel
                 </button>
             </div>
           )}
-          {toggleMode && mode && (
-             <button 
-             onClick={toggleMode}
-             className="px-3 py-2 rounded-lg hover:bg-white/20 transition-all duration-300 hover:scale-110 active:scale-95 flex items-center justify-center text-xl bg-white/10 outline-none sm:hidden"
-             title="Toggle Hostel Mode"
-           >
-             {mode === 'girls' ? '👩‍🎓' : '👨‍🎓'}
-           </button>
-          )}
           <a
             href={feedbackLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 bg-[#28a745] hover:bg-[#218838] text-white rounded-lg transition-all duration-300 flex items-center gap-2 shadow-md hover:shadow-xl hover:scale-110 hover:-translate-y-1 active:scale-95 animate-pulse-slow hidden sm:flex"
+            className="px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-base bg-[#28a745] hover:bg-[#218838] text-white rounded-lg transition-all duration-300 flex items-center gap-2 shadow-md hover:shadow-xl hover:scale-110 hover:-translate-y-1 active:scale-95 animate-pulse-slow"
           >
             <MessageCircle className="w-4 h-4 animate-bounce" style={{ animationDuration: '2s' }} />
             Feedback
