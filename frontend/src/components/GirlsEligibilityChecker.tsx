@@ -48,7 +48,7 @@ export function GirlsEligibilityChecker({ onResultFound }: GirlsEligibilityCheck
         </div>
       </div>
       <h2 className="text-center mb-2 bg-gradient-to-r from-pink-600 to-purple-700 bg-clip-text text-transparent text-2xl font-black">
-        Girls' Hostel Eligibility
+        Indrawati Girls' Hostel Eligibility
       </h2>
       <p className="text-center text-gray-500 mb-6 text-sm">
         Enter your roll number to find
