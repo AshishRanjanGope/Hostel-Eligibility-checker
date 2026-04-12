@@ -1,4 +1,4 @@
-import { CheckCircle, XCircle, AlertTriangle, Download, ArrowLeft, AlertCircle } from 'lucide-react';
+import { CheckCircle, XCircle, AlertTriangle, ArrowLeft, AlertCircle } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 
 interface ResultData {
@@ -83,14 +83,6 @@ export function ResultView({ data, onBack }: ResultViewProps) {
                </div>
              )}
 
-             {/* Action Button */}
-             <a 
-               href={`${API_BASE_URL}/certificate/${data.roll}`}
-               target="_blank"
-               className="mt-4 flex items-center justify-center gap-2 w-full bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-700 transition-all shadow-md font-semibold text-sm"
-             >
-               <Download size={16} /> Download Certificate
-             </a>
           </div>
         </div>
       )}
