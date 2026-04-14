@@ -1,6 +1,21 @@
 import { CheckCircle, XCircle, AlertTriangle, ArrowLeft, AlertCircle } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 
+function getOrdinalSuffix(i: number) {
+  var j = i % 10,
+      k = i % 100;
+  if (j == 1 && k != 11) {
+      return i + "st";
+  }
+  if (j == 2 && k != 12) {
+      return i + "nd";
+  }
+  if (j == 3 && k != 13) {
+      return i + "rd";
+  }
+  return i + "th";
+}
+
 interface ResultData {
   status: string;
   name?: string;
@@ -14,6 +29,9 @@ interface ResultData {
   gender?: string;
   hostel_type?: string;
   required_gender?: string;
+  higher_cpi_students?: { name: string; roll: string; cpi: number; category?: string }[];
+  category_higher_cpi_students?: { name: string; roll: string; cpi: number; category?: string }[];
+  category_overall_rank?: number;
 }
 
 interface ResultViewProps {
@@ -178,6 +196,100 @@ export function ResultView({ data, onBack }: ResultViewProps) {
                ? "Please check the number and try again." 
                : `Seat limits not defined for ${data.branch} / ${data.category}.`}
            </p>
+        </div>
+      )}
+
+
+      {/* ---------------- NEW: COMPETITION LIST ---------------- */}
+      {(data.status === 'eligible' || data.status === 'waitlist') && data.higher_cpi_students && (
+        <div className="w-full mt-6 bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+          <div className="p-4 border-b border-gray-100 bg-blue-50">
+            <h4 className="text-sm font-bold text-blue-900 flex justify-between items-center">
+              <span>Merit Standings</span>
+              <span className="bg-blue-200 text-blue-800 text-xs px-2 py-0.5 rounded-full">{data.higher_cpi_students.length} Above/Equal</span>
+            </h4>
+            <p className="text-xs text-blue-700 mt-1">Students in your branch with &gt;= CPI</p>
+          </div>
+          <div className="max-h-64 overflow-y-auto w-full">
+            {data.higher_cpi_students.length === 0 ? (
+              <div className="p-4 text-center text-sm text-gray-500">No students found above your CPI.</div>
+            ) : (
+              <table className="w-full text-left text-xs text-gray-600">
+                <thead className="bg-gray-50 sticky top-0 border-b border-gray-100">
+                  <tr>
+                    <th className="px-4 py-2 font-semibold">Rank</th>
+                    <th className="px-4 py-2 font-semibold">Name</th>
+                    <th className="px-4 py-2 font-semibold">Category</th>
+                    <th className="px-4 py-2 font-semibold text-right">CPI</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {data.higher_cpi_students.map((student, idx) => (
+                    <tr key={idx} className={`hover:bg-gray-50 transition-colors ${student.roll === data.roll ? 'bg-indigo-50/50' : ''}`}>
+                      <td className="px-4 py-3 text-gray-500">#{idx + 1}</td>
+                      <td className={`px-4 py-3 font-medium ${student.roll === data.roll ? 'text-indigo-700' : 'text-gray-900'}`}>
+                        {student.name} {student.roll === data.roll ? ' (You)' : ''}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-gray-500">{student.category || '-'}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-gray-700">{student.cpi.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ---------------- NEW: CATEGORY COMPETITION LIST ---------------- */}
+      {(data.status === 'eligible' || data.status === 'waitlist') && data.category_higher_cpi_students && (
+        <div className="w-full mt-6 bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+          <div className="p-4 border-b border-gray-100 bg-orange-50">
+            <h4 className="text-sm font-bold text-orange-900 flex justify-between items-center">
+              <span>Category Standings</span>
+              <span className="bg-orange-200 text-orange-800 text-xs px-2 py-0.5 rounded-full">{data.category_higher_cpi_students.length} Above/Equal</span>
+            </h4>
+            <p className="text-xs text-orange-700 mt-1">Students in your category ({data.category}) with &gt;= CPI</p>
+          </div>
+          <div className="max-h-64 overflow-y-auto w-full">
+            {data.category_higher_cpi_students.length === 0 ? (
+              <div className="p-4 text-center text-sm text-gray-500">No students found above your CPI in your category.</div>
+            ) : (
+              <table className="w-full text-left text-xs text-gray-600">
+                <thead className="bg-gray-50 sticky top-0 border-b border-gray-100">
+                  <tr>
+                    <th className="px-4 py-2 font-semibold">Rank</th>
+                    <th className="px-4 py-2 font-semibold">Name</th>
+                    <th className="px-4 py-2 font-semibold">Category</th>
+                    <th className="px-4 py-2 font-semibold text-right">CPI</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {data.category_higher_cpi_students.map((student, idx) => (
+                    <tr key={idx} className={`hover:bg-gray-50 transition-colors ${student.roll === data.roll ? 'bg-orange-50/50' : ''}`}>
+                      <td className="px-4 py-3 text-gray-500">#{idx + 1}</td>
+                      <td className={`px-4 py-3 font-medium ${student.roll === data.roll ? 'text-orange-700' : 'text-gray-900'}`}>
+                        {student.name} {student.roll === data.roll ? ' (You)' : ''}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-gray-500">{student.category || '-'}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-gray-700">{student.cpi.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ---------------- NEW: CATEGORY OPEN ALLOCATION STATS ---------------- */}
+      {(data.status === 'eligible' || data.status === 'waitlist') && 
+       data.category_higher_cpi_students && 
+       data.category !== 'Open' && (
+        <div className="w-full mt-4 bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-sm text-indigo-800 shadow-sm leading-relaxed">
+          <p className="font-medium">
+            You are ranked <span className="font-bold text-pink-600 text-[15px] px-0.5">{data.category_overall_rank ?? data.category_higher_cpi_students.length}</span> overall in your category, but you hold the <span className="font-bold text-pink-600 text-[15px] px-0.5">{getOrdinalSuffix(data.rank || 0)}</span> seat within your category's quota. This indicates that <span className="font-bold text-pink-600 text-[15px] px-0.5">{(data.category_overall_rank ?? data.category_higher_cpi_students.length) - (data.rank || 0)}</span> student(s) from your category have secured a seat through the Open allocation.
+          </p>
         </div>
       )}
 

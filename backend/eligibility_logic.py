@@ -71,6 +71,7 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
 
     # Create Normalized Helper Columns
     df["_roll"] = df[col_map["roll"]].astype(str).str.strip()
+    df["_name"] = df[col_map["name"]].astype(str).str.strip()
     df["_cpi"] = pd.to_numeric(df[col_map["cpi"]], errors='coerce').fillna(0.0)
     df["_gender"] = df[col_map["gender"]].astype(str).str.strip().str.lower()
     df["_branch"] = df[col_map["branch"]].astype(str).str.strip()
@@ -121,6 +122,26 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
         (df["_gender"] == target_gender)
     ].sort_values(by="_cpi", ascending=False).reset_index(drop=True)
 
+    def get_higher_cpi_students(pool_df):
+        df_higher = pool_df[pool_df["_cpi"] >= s_cpi]
+        students = []
+        for _, row in df_higher.iterrows():
+            students.append({
+                "name": row["_name"],
+                "roll": row["_roll"],
+                "cpi": float(row["_cpi"]),
+                "category": row["_category"]
+            })
+        return students
+
+    category_higher_cpi_students = None
+    category_overall_rank = None
+    if hostel_type == "boys" and s_category.lower() not in ["general", "open"]:
+        pool = merit_list[merit_list["_category"] == s_category].copy().reset_index(drop=True)
+        if search_roll in pool["_roll"].values:
+            category_overall_rank = int(pool[pool["_roll"] == search_roll].index[0] + 1)
+        category_higher_cpi_students = get_higher_cpi_students(pool)
+
     if hostel_type == "girls":
         open_winners = merit_list.head(total_open_seats)
         if search_roll in open_winners["_roll"].values:
@@ -134,7 +155,9 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
                 "cpi": s_cpi,
                 "rank": int(rank),
                 "total_seats": total_open_seats,
-                "hostel_type": hostel_type
+                "hostel_type": hostel_type,
+                "gender": s_gender,
+                "higher_cpi_students": get_higher_cpi_students(merit_list)
             }
         else:
             my_overall_rank = merit_list[merit_list["_roll"] == search_roll].index[0] + 1
@@ -149,12 +172,14 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
                 "rank": int(my_overall_rank),
                 "total_seats": total_open_seats,
                 "wait": int(wait),
-                "hostel_type": hostel_type
+                "hostel_type": hostel_type,
+                "gender": s_gender,
+                "higher_cpi_students": get_higher_cpi_students(merit_list)
             }
 
     # PASS 1: OPEN SEATS (Boys)
     open_winners = merit_list.head(total_open_seats)
-    
+
     if search_roll in open_winners["_roll"].values:
         rank = open_winners[open_winners["_roll"] == search_roll].index[0] + 1
         return {
@@ -166,7 +191,11 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
             "cpi": s_cpi,
             "rank": int(rank),
             "total_seats": total_open_seats,
-            "hostel_type": hostel_type
+            "hostel_type": hostel_type,
+            "gender": s_gender,
+            "higher_cpi_students": get_higher_cpi_students(merit_list),
+            "category_higher_cpi_students": category_higher_cpi_students,
+            "category_overall_rank": category_overall_rank
         }
 
     # PASS 2: CATEGORY SEATS
@@ -184,7 +213,11 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
             "rank": int(my_overall_rank),
             "total_seats": total_open_seats,
             "wait": int(wait),
-            "hostel_type": hostel_type
+            "hostel_type": hostel_type,
+            "gender": s_gender,
+            "higher_cpi_students": get_higher_cpi_students(merit_list),
+            "category_higher_cpi_students": category_higher_cpi_students,
+            "category_overall_rank": category_overall_rank
         }
     else:
         # Reserved Category Logic
@@ -205,7 +238,11 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
                     "cpi": s_cpi,
                     "rank": int(cat_rank),
                     "total_seats": total_cat_seats,
-                    "hostel_type": hostel_type
+                    "hostel_type": hostel_type,
+                    "gender": s_gender,
+                    "higher_cpi_students": get_higher_cpi_students(merit_list),
+                    "category_higher_cpi_students": category_higher_cpi_students,
+                    "category_overall_rank": category_overall_rank
                 }
             else:
                 wait = cat_rank - total_cat_seats
@@ -219,7 +256,11 @@ def check_eligibility(df, roll, seat_config=None, hostel_type="boys"):
                     "rank": int(cat_rank),
                     "total_seats": total_cat_seats,
                     "wait": int(wait),
-                    "hostel_type": hostel_type
+                    "hostel_type": hostel_type,
+                    "gender": s_gender,
+                    "higher_cpi_students": get_higher_cpi_students(merit_list),
+                    "category_higher_cpi_students": category_higher_cpi_students,
+                    "category_overall_rank": category_overall_rank
                 }
         else:
             return {"status": "not_found"}
