@@ -15,6 +15,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
 # Virtual Environments
 venv/
 env/

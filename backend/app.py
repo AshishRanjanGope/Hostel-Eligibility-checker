@@ -47,12 +47,15 @@ app = Flask(
 CORS(app) # Enable CORS for React Frontend
 app.url_map.strict_slashes = False
 
-# Security Config
-app.secret_key = os.environ.get("FLASK_SECRET", "change_me_in_prod")
+app.secret_key = os.environ["FLASK_SECRET"]
+
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=False # Set True in Production (HTTPS)
+    SESSION_COOKIE_SECURE=(
+        os.environ.get("COOKIE_SECURE", "false").lower()
+        == "true"
+    )
 )
 
 # Admin Credentials
@@ -254,6 +257,12 @@ def get_notices_api():
         print("Notice Error:", e)
         return jsonify([])
 
+
+@app.route("/health", methods=["GET"])
+def health_check():
+    return jsonify({
+        "status": "healthy"
+    }), 200
 
 # ---------------- 6. ADMIN ROUTES ----------------
 
@@ -518,4 +527,10 @@ def serve_react(path):
 
 # ---------------- RUN ----------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 8000))
+
+    app.run(
+        host="0.0.0.0",
+        port=port,
+        debug=False
+    )
